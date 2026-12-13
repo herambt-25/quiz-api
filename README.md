@@ -1,8 +1,8 @@
 # Quiz API
 
 Backend Development assessment BE-025. A standalone FastAPI prototype for a
-four-question fictional quiz. SQLite stores aggregate scores for reliable
-retries. The API returns question prompts, options, and aggregate results.
+four-question fictional quiz. The database stores aggregate scores for reliable
+retries. Local runs use SQLite. The Vercel deployment uses PostgreSQL. The API returns question prompts, options, and aggregate results.
 
 ## Run locally
 
@@ -76,14 +76,14 @@ All expected errors use the same envelope, for example:
 | 422 | `invalid_request` | Invalid JSON, UUID, field type, answer count, or extra field |
 | 422 | `unknown_question`, `invalid_option` | A question or option ID fails catalog validation |
 | 422 | `duplicate_question`, `incomplete_answers` | The request fails the one-answer-per-question rule |
-| 503 | `storage_error` | SQLite cannot complete the operation |
+| 503 | `storage_error` | The attempt database cannot complete the operation |
 
 ## Implementation
 
 - `quiz_api/catalog.py` defines the demo quiz and loads the server-side key.
 - `quiz_api/schemas.py` defines request, result, public quiz, and error models.
 - `quiz_api/main.py` validates submissions and calculates the score.
-- `quiz_api/storage.py` stores attempt results in SQLite. The primary key is
+- `quiz_api/storage.py` stores attempt results in SQLite or PostgreSQL. The primary key is
   the combination of quiz ID and attempt ID. A single transaction handles
   concurrent retries. It compares a fingerprint of the sorted selections and
   returns the previously stored score on a match.
@@ -91,11 +91,12 @@ All expected errors use the same envelope, for example:
 | Environment variable | Purpose |
 |---|---|
 | `QUIZ_DB_PATH` | SQLite file path. Defaults to `data/quiz.sqlite3` |
+| `DATABASE_URL` | PostgreSQL connection string for Vercel. When absent during local development, the app uses SQLite |
 | `QUIZ_ANSWER_KEY` | Optional server-only JSON object keyed by question ID. Each value must be an option ID for its question. Omitting the variable enables the fictional demo quiz's derived key |
 
 Provide a private key through the process environment. The repository contains
 no deployed key or credentials. SQLite data and environment files are ignored.
-Submitted selections are stored as a fingerprint. The SQLite file persists the
+Submitted selections are stored as a fingerprint. The database persists the
 original aggregate result even if the process restarts. If the quiz or key
 changes, use a fresh database or a new quiz ID for a new version of the quiz.
 
@@ -112,3 +113,27 @@ python -m unittest discover -v
 The 11 tests cover public response fields, valid scoring, score boundaries,
 malformed input, incomplete and duplicate answers, invalid IDs, unknown quizzes,
 persistent and concurrent replays, changed answers, and environment-key handling.
+
+
+## Deploy to Vercel
+
+Vercel detects the FastAPI application exported by `app.py`. It runs on a
+read-only filesystem with temporary scratch storage, so use PostgreSQL to
+persist quiz attempts across function instances. Local development can still
+use SQLite. [FastAPI on Vercel](https://vercel.com/docs/frameworks/backend/fastapi)
+[Filesystem support](https://vercel.com/docs/functions/runtimes#file-system-support)
+
+1. Push this version to your GitHub repository. In Vercel, create a project
+   by importing that repository. Use the repository root and the detected
+   **FastAPI** preset.
+2. Connect a **Neon Postgres** database to the Vercel project. Select
+   **Production** and keep the default environment variable names so the
+   integration supplies `DATABASE_URL`. You can also create a Neon database
+   first and enter its pooled connection string in the project's Production
+   environment variables. [Neon integration](https://neon.com/docs/guides/vercel-managed-integration)
+3. If you connected Neon after the first deployment, redeploy so the function
+   receives `DATABASE_URL`. The application creates the attempts table at
+   startup. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+4. Open the production domain listed for the project. It opens the interactive
+   quiz docs, where you can fetch `api-reasoning` and submit the bundled
+   attempt. Verify **201** for a fresh ID and **200** when you repeat it.

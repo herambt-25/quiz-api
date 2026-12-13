@@ -2,20 +2,20 @@ import hashlib
 import json
 import logging
 import os
-import sqlite3
 from contextlib import asynccontextmanager
 from http import HTTPStatus
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.docs import get_swagger_ui_html, get_swagger_ui_oauth2_redirect_html
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .catalog import OPTIONS_BY_QUESTION, QUIZ, load_answer_key
 from .schemas import ErrorDetail, ErrorResponse, Quiz, Result, Submission
-from .storage import AttemptConflict, AttemptStore
+from .storage import AttemptConflict, AttemptStore, StorageError
 
 logger = logging.getLogger(__name__)
 DOCS_THEME = Path(__file__).with_name("docs.css")
@@ -59,9 +59,15 @@ def create_app(database_path: Path | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI):
         path = database_path or Path(os.environ.get("QUIZ_DB_PATH", "data/quiz.sqlite3"))
+        database_url = os.environ.get("DATABASE_URL") if database_path is None else None
+        if database_path is None and os.environ.get("VERCEL_ENV") in {"production", "preview"}:
+            if not database_url:
+                raise RuntimeError("Connect a PostgreSQL database and set DATABASE_URL on Vercel.")
+
         application.state.answer_key = load_answer_key(os.environ.get("QUIZ_ANSWER_KEY"))
-        application.state.attempts = AttemptStore(path)
-        application.state.attempts.initialize()
+        store = AttemptStore(path, database_url)
+        await run_in_threadpool(store.initialize)
+        application.state.attempts = store
         yield
 
     app = FastAPI(
@@ -71,6 +77,10 @@ def create_app(database_path: Path | None = None) -> FastAPI:
         lifespan=lifespan,
         docs_url=None,
     )
+
+    @app.get("/", include_in_schema=False)
+    async def home(request: Request) -> RedirectResponse:
+        return RedirectResponse(request.url_for("docs").path)
 
     @app.get("/docs", include_in_schema=False)
     async def docs(request: Request) -> HTMLResponse:
@@ -111,9 +121,9 @@ def create_app(database_path: Path | None = None) -> FastAPI:
             error_body(code, phrase), status_code=error.status_code, headers=error.headers
         )
 
-    @app.exception_handler(sqlite3.Error)
-    async def database_error(request: Request, error: sqlite3.Error) -> JSONResponse:
-        logger.error("Attempt storage error", exc_info=error)
+    @app.exception_handler(StorageError)
+    async def database_error(request: Request, error: StorageError) -> JSONResponse:
+        logger.error("%s", error)
         return JSONResponse(
             error_body("storage_error", "The result could not be stored. Retry with the same attempt ID."),
             status_code=503,
