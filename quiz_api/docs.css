@@ -1,0 +1,248 @@
+@import url("https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css");
+
+:root {
+  color-scheme: dark;
+  --page: #0c121c;
+  --surface: #131d2c;
+  --surface-raised: #1b293c;
+  --editor: #0a111b;
+  --border: #3c4e65;
+  --text: #eaf1fb;
+  --muted: #aebed3;
+  --blue: #75baff;
+  --green: #69dfb0;
+  --red: #ff969d;
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--page);
+  color: var(--text);
+}
+
+.swagger-ui,
+.swagger-ui :is(
+  .info .title, .info p, .info li, .scheme-container, .opblock-tag,
+  .opblock-summary-path, .opblock-summary-description, .opblock-description-wrapper p,
+  .opblock-external-docs-wrapper p, .opblock-title_normal p, .opblock-section-header h4,
+  .parameter__name, .parameter__type, .parameter__in, .col_header,
+  .response-col_status, .response-col_description p, .response-col_links,
+  .response-control-media-type__title, .response-control-media-type__accept-message,
+  .tab li button.tablinks, .model-title, .model, .model-box,
+  section.models h4, .property, .json-schema-2020-12, .renderedMarkdown
+) {
+  color: var(--text);
+}
+
+.swagger-ui .wrapper {
+  max-width: 1160px;
+}
+
+.swagger-ui .topbar {
+  background: var(--editor);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+
+.swagger-ui .info {
+  margin: 36px 0 28px;
+}
+
+.swagger-ui .info .title {
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.swagger-ui :is(.info p, .info li, .response-col_links, .parameter__in) {
+  color: var(--muted);
+}
+
+.swagger-ui a,
+.swagger-ui .info a,
+.swagger-ui .opblock .opblock-summary-operation-id,
+.swagger-ui .opblock .opblock-summary-path a {
+  color: var(--blue);
+}
+
+.swagger-ui a:hover,
+.swagger-ui .info a:hover {
+  color: var(--text);
+}
+
+.swagger-ui :is(
+  .scheme-container, .opblock .opblock-section-header,
+  .model-container, .model-box, .json-schema-2020-12,
+  .json-schema-2020-12__embedded
+) {
+  background: var(--surface-raised);
+  box-shadow: none;
+}
+
+.swagger-ui .opblock-tag {
+  border-bottom-color: var(--border);
+}
+
+.swagger-ui .opblock-tag:hover,
+.swagger-ui section.models h4:hover {
+  background: var(--surface-raised);
+}
+
+.swagger-ui .opblock {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.swagger-ui .opblock.opblock-get {
+  border-color: #426687;
+  background: #111e2d;
+}
+
+.swagger-ui .opblock.opblock-post {
+  border-color: #376d60;
+  background: #102321;
+}
+
+.swagger-ui .opblock .opblock-summary-method {
+  color: #07131c;
+  text-shadow: none;
+}
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: var(--blue);
+}
+
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: var(--green);
+}
+
+.swagger-ui :is(
+  .opblock .opblock-summary, table thead tr td, table thead tr th,
+  section.models, section.models.is-open h4, .dialog-ux .modal-ux-header
+) {
+  border-color: var(--border);
+}
+
+.swagger-ui :is(
+  input[type=text], input[type=password], input[type=search],
+  input[type=number], textarea, select
+) {
+  background: var(--editor);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.swagger-ui textarea {
+  background: var(--editor);
+}
+
+.swagger-ui :is(input, textarea)::placeholder {
+  color: var(--muted);
+}
+
+.swagger-ui select {
+  appearance: auto;
+  padding-right: 10px;
+}
+
+.swagger-ui :is(input, textarea, select, button, a):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.swagger-ui .btn {
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: none;
+}
+
+.swagger-ui .btn:hover {
+  background: var(--surface-raised);
+}
+
+.swagger-ui .btn.execute {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #091422;
+}
+
+.swagger-ui .btn.execute:hover {
+  background: #a9d3ff;
+}
+
+.swagger-ui :is(.btn.cancel, .btn.btn-clear.opblock-control__btn) {
+  color: var(--red);
+}
+
+.swagger-ui .parameter__name.required::after,
+.swagger-ui :is(.parameter__name.required span, .required, .validation-errors) {
+  color: var(--red);
+}
+
+.swagger-ui :is(.errors-wrapper, .validation-errors, .dialog-ux .modal-ux) {
+  background: var(--surface-raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.swagger-ui :is(.errors-wrapper, .validation-errors) {
+  border-color: #9c4b56;
+}
+
+.swagger-ui :is(.errors-wrapper hgroup h4, .errors-wrapper .errors small, .errors-wrapper .errors .message) {
+  color: var(--text);
+}
+
+.swagger-ui :is(.expand-operation, .opblock-control-arrow, .models-control, .model-toggle, .copy-to-clipboard) {
+  color: var(--text);
+}
+
+.swagger-ui :is(.expand-operation, .opblock-control-arrow, .models-control, .model-toggle) svg,
+.swagger-ui .opblock-summary-control svg {
+  fill: currentColor;
+}
+
+.swagger-ui .model-toggle::after {
+  filter: invert(1);
+}
+
+.swagger-ui :is(.prop-type, .json-schema-2020-12-keyword__name, .json-schema-2020-12__attribute--primary) {
+  color: var(--blue);
+}
+
+.swagger-ui .json-schema-2020-12__attribute--muted {
+  color: var(--muted);
+}
+
+.swagger-ui .json-schema-2020-12-accordion,
+.swagger-ui .json-schema-2020-12-expand-deep-button {
+  appearance: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.swagger-ui .json-schema-2020-12__title {
+  color: var(--text);
+}
+
+.swagger-ui .json-schema-2020-12-expand-deep-button {
+  color: var(--blue);
+}
+
+.swagger-ui .json-schema-2020-12-expand-deep-button:hover {
+  text-decoration: underline;
+}
+
+.swagger-ui :is(pre, .microlight, .highlight-code, .example) {
+  background: var(--editor);
+  color: var(--text);
+}
+
+.swagger-ui .renderedMarkdown code {
+  background: var(--editor);
+  color: var(--green);
+}
